@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - MOD Sistema Turístico</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { 
+            color: var(--texto-secundario); 
+            font-size: 0.9rem; 
+            line-height: 1.5; 
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { 
+            font-size: 1.1rem; 
+            color: var(--texto-secundario); 
+            margin-bottom: 30px; 
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 200px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo: Sistema Turístico</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Definición de planta turística, infraestructura, recursos, atractivos y jerarquía del espacio turístico.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Impactos de la información, ética profesional, estacionalidad y desafíos de la empresa turística.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Trámites en aduanas, tipos de turismo, organización de eventos y presupuestos.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Redacción de cartas, memorandos, presupuestos y funciones departamentales.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            Object.values(audioFiles).forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // ===== ACTIVIDADES =====
+        const modules = {
+            sintesis: [
+                {
+                    type: 'text',
+                    badge: 'La Planta Turística',
+                    title: 'Elementos integradores',
+                    instruction: 'Explica qué elementos integran la planta turística y cuál es su función general.',
+                    tutor: 'Revisa la base del aparato productivo.',
+                    explanation: 'La <strong>planta turística</strong> integra el <strong>equipamiento</strong> y las <strong>instalaciones</strong> (o <strong>infraestructura</strong>) para proporcionar servicios a los visitantes.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['equipamiento', 'instalaciones', 'infraestructura', 'planta', 'turistica', 'integra', 'para', 'proporcionar', 'servicios', 'visitantes'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'text',
+                    badge: 'Clasificación de Recursos',
+                    title: 'Recursos Potenciales',
+                    instruction: 'Define qué son los recursos potenciales y menciona un ejemplo',
+                    tutor: 'Busca en la clasificación de recursos aquellos que se plantean hacia el futuro.',
+                    explanation: 'Los <strong>recursos potenciales</strong> buscan crear un <strong>producto innovador</strong> para la <strong>demanda</strong> actual, como los <strong>viajes interespaciales</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['producto', 'innovador', 'viajes', 'interespaciales', 'demanda', 'recursos', 'potenciales', 'buscan', 'crear', 'actual'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Componentes de la Estructura',
+                    title: 'Categoría de Recreación',
+                    instruction: 'Selecciona los elementos que pertenecen específicamente al equipamiento de recreación o esparcimiento.',
+                    items: [
+                        { text: 'Spas', correct: true },
+                        { text: 'Casinos', correct: true },
+                        { text: 'Museos', correct: true },
+                        { text: 'Hoteles', correct: false },
+                        { text: 'Puentes', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El equipamiento son edificaciones; no lo confundas con obras de apoyo como puentes.',
+                    explanation: 'El equipamiento de esparcimiento incluye <strong>spas</strong>, <strong>casinos</strong> y <strong>museos</strong> dentro de la estructura turística.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Documentación de Viaje',
+                    title: 'Clasificación de Pasaportes',
+                    instruction: 'Explica las categorías principales de pasaportes que se emiten habitualmente según la condición o función del titular',
+                    tutor: 'Considera la diferencia de privilegios entre un ciudadano común y un funcionario del Estado en misión.',
+                    explanation: 'Los pasaportes suelen clasificarse en <strong>ordinario</strong>, <strong>diplomático</strong> y <strong>oficial</strong> (o de servicio) según la jerarquía o función de quien viaja.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['ordinario', 'diplomatico', 'oficial', 'pasaportes', 'suelen', 'clasificarse', 'servicio', 'segun', 'jerarquia', 'funcion'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'El Permiso de Ingreso',
+                    title: 'La Visa',
+                    instruction: 'Completar la frase<br><br>La --- es el permiso de ingreso otorgado por misiones --- a extranjeros interesados en entrar al país.',
+                    blanks: ['visa', 'diplomáticas'],
+                    tutor: 'Es un documento que puede ser una estampilla en el pasaporte.',
+                    explanation: 'La <strong>visa</strong> es el permiso de entrada gestionado ante misiones <strong>diplomáticas</strong> u oficinas consulares.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Jerarquía Espacial',
+                    title: 'Definición de Zona',
+                    instruction: 'Define qué es una zona turística y cuántos atractivos debe tener como mínimo.',
+                    tutor: 'Es la mayor unidad en la estructuración de espacios turísticos.',
+                    explanation: 'La <strong>zona</strong> es la mayor <strong>unidad de análisis</strong> con una <strong>superficie variable</strong> y un mínimo de <strong>10 atractivos</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['unidad', 'analisis', '10', 'atractivos', 'superficie', 'variable', 'zona', 'es', 'la', 'mayor'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Tipos de Centros Turísticos',
+                    title: 'Función de estadía y escala',
+                    instruction: 'Indica las características de los centros de estadía y de escala según el tiempo de permanencia.',
+                    items: [
+                        { text: 'Escala (máximo una noche)', correct: true },
+                        { text: 'Estadía (visita a un solo atractivo)', correct: true },
+                        { text: 'Escala (mínimo tres días)', correct: false },
+                        { text: 'Estadía (menos de 24 horas)', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Los centros se dividen por su función de distribución, estadía, escala o excursión.',
+                    explanation: 'Los centros de <strong>escala</strong> limitan la <strong>pernoctación</strong> a una noche, mientras que en los de <strong>estadía</strong> se visita un <strong>solo atractivo</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'El Mercado Turístico',
+                    title: 'Operaciones económicas',
+                    instruction: 'Describe qué sucede en el subsistema de mercado turístico',
+                    tutor: 'Piensa en la interacción entre la planta turística y el visitante.',
+                    explanation: 'En el mercado se realizan operaciones de <strong>compraventa</strong> donde la <strong>oferta</strong> de la planta satisface la <strong>demanda</strong> del visitante.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['compraventa', 'oferta', 'demanda', 'mercado', 'se', 'realizan', 'operaciones', 'donde', 'planta', 'satisface'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Subsistema de Información',
+                    title: 'Flujo de comunicación',
+                    instruction: 'Marca afirmaciones correctas sobre el rol de la información en el sistema.',
+                    items: [
+                        { text: 'La información es la base para dinamizar la actividad turística.', color: 'green' },
+                        { text: 'Las "entradas" se refieren exclusivamente a la venta de boletos.', color: 'red' },
+                        { text: 'El "medio" sirve para considerar reajustes en la planta turística.', color: 'green' },
+                        { text: 'La salida es el medio formal para proyectos viables.', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'La información evita que el sistema se envicie y permite tomar decisiones medulares.',
+                    explanation: 'La <strong>información</strong> dinamiza el sistema mediante <strong>entradas</strong>, <strong>medio</strong> (reajustes) y <strong>salida</strong> para proyectos viables.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Patrimonio Turístico',
+                    title: 'Plataforma del sector',
+                    instruction: 'Explica qué conceptos se conjugan para formar el patrimonio turístico.',
+                    tutor: 'Mira el esquema sobre interacciones.',
+                    explanation: 'El <strong>patrimonio</strong> es la plataforma que conjuga <strong>estructura</strong>, <strong>infraestructura</strong>, <strong>recursos</strong> y <strong>superestructura</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['estructura', 'infraestructura', 'recursos', 'superestructura', 'patrimonio', 'es', 'la', 'plataforma', 'que', 'conjuga'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                }
+            ],
+            analisis: [
+                {
+                    type: 'text',
+                    badge: 'El factor social',
+                    title: 'Prevención de la transculturación',
+                    instruction: 'Analiza cómo la dotación de información a la población local previene efectos sociales negativos.',
+                    tutor: 'La información no es solo para el turista, también para la comunidad receptora.',
+                    explanation: 'Informar a la comunidad sobre sus <strong>valores</strong> otorga la <strong>dignidad</strong> necesaria para evitar la <strong>transculturación</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['dignidad', 'valores', 'transculturacion', 'informar', 'a', 'comunidad', 'sobre', 'otorga', 'necesaria', 'evitar'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'text',
+                    badge: 'Ética Turística',
+                    title: 'Minimización de impactos',
+                    instruction: 'Define la ética turística desde la perspectiva del medio ambiente y los residentes.',
+                    tutor: 'La ética busca un equilibrio entre el disfrute del visitante y el bienestar local.',
+                    explanation: 'La ética busca actuar para minimizar <strong>efectos negativos</strong> ambientales y maximizar los <strong>beneficios</strong> para los residentes.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['efectos', 'negativos', 'beneficios', 'patrimonio', 'cultural', 'etica', 'busca', 'actuar', 'minimizar', 'ambientales'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'El Producto Turístico',
+                    title: 'Elementos intangibles',
+                    instruction: 'Identifica cuáles son los elementos intangibles que pueden afectar la percepción del cliente.',
+                    items: [
+                        { text: 'Imagen de marca', correct: true },
+                        { text: 'Gestión de recursos', correct: true },
+                        { text: 'Servicios de apoyo', correct: true },
+                        { text: 'Alimentos y bebidas', correct: false },
+                        { text: 'Aviones y barcos', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Lo intangible es aquello que no se puede palpar pero define la calidad del producto.',
+                    explanation: 'La <strong>imagen de marca</strong> y la <strong>gestión de recursos</strong> son elementos intangibles críticos del producto.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Riesgos Empresariales',
+                    title: 'Incongruencia en la creación',
+                    instruction: '¿Por qué se considera incongruente abrir una empresa turística solo por deseo?',
+                    tutor: 'Revisa la importancia de la planificación y el conocimiento del entorno.',
+                    explanation: 'Abrir una empresa sin <strong>estudiarla antes</strong> conlleva al <strong>fracaso</strong> y al riesgo de perder el <strong>capital</strong> invertido.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['fracaso', 'capital', 'estudiarla', 'antes', 'abrir', 'una', 'empresa', 'sin', 'conlleva', 'riesgo'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'Desafíos de Gestión',
+                    title: 'La Estacionalidad',
+                    instruction: 'Completar la frase<br><br>La --- genera periodos de alta --- que las empresas deben aprovechar en fechas festivas.',
+                    blanks: ['estacionalidad', 'demanda'],
+                    tutor: 'Es un problema común relacionado con los fines de semana y las vacaciones.',
+                    explanation: 'La <strong>estacionalidad</strong> obliga a prever fluctuaciones en la <strong>demanda</strong> durante periodos vacacionales.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Perecederidad del Servicio',
+                    title: 'Imposibilidad de almacenamiento',
+                    instruction: 'Analiza la consecuencia de no poder almacenar productos turísticos en temporada baja.',
+                    tutor: 'A diferencia de una fábrica, un hotel no puede guardar "noches" para después.',
+                    explanation: 'Existe una <strong>imposibilidad</strong> de almacenar <strong>servicios</strong> de temporada baja para usarlos en <strong>temporada alta</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['servicios', 'imposibilidad', 'temporada', 'alta', 'existe', 'una', 'de', 'almacenar', 'baja', 'para'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Capital Humano',
+                    title: 'Rol del personal',
+                    instruction: 'Selecciona las afirmaciones correctas sobre los recursos humanos en el sistema turístico.',
+                    items: [
+                        { text: 'Es la columna vertebral del sistema', correct: true },
+                        { text: 'El éxito o fracaso recae en ellos', correct: true },
+                        { text: 'Requieren capacitación constante', correct: true },
+                        { text: 'Son un recurso prescindible', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El servicio es una actividad de persona a persona.',
+                    explanation: 'Los recursos humanos son la <strong>columna vertebral</strong> y de su <strong>capacitación</strong> depende el éxito del sistema.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Adaptabilidad al Mercado',
+                    title: 'Expectativas de los clientes',
+                    instruction: 'Evalúa por qué las empresas deben estar alertas a los cambios en los gustos del consumidor.',
+                    tutor: 'Factores externos pueden modificar repentinamente el flujo de turistas.',
+                    explanation: 'Las empresas deben monitorear las <strong>expectativas</strong> y factores como la <strong>seguridad</strong> o la <strong>política</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['expectativas', 'seguridad', 'politica', 'empresas', 'deben', 'monitorear', 'las', 'y', 'factores', 'como'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Transparencia en la Información',
+                    title: 'Toma de decisiones',
+                    instruction: 'Marca afirmaciones correctas sobre el uso responsable de los recursos.',
+                    items: [
+                        { text: 'Manejar correctamente la información genera una oferta de calidad.', color: 'green' },
+                        { text: 'Los recursos deben explotarse sin importar el desgaste.', color: 'red' },
+                        { text: 'La información es un método de dotación de elementos eficaces.', color: 'green' },
+                        { text: 'El sistema turístico internacional ha agotado toda su energía.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El manejo responsable de la información se traduce en ingresos y beneficios para el país.',
+                    explanation: 'El manejo de <strong>información</strong> y recursos con <strong>responsabilidad</strong> garantiza una <strong>oferta de calidad</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Responsabilidad Social Empresarial',
+                    title: 'Aporte a la sociedad',
+                    instruction: 'Según la noción de empresa, ¿qué debe lograr una organización además de sus fines económicos?',
+                    tutor: 'La empresa es una unidad socioeconómica.',
+                    explanation: 'La empresa debe buscar la <strong>satisfacción</strong> de las <strong>necesidades</strong> y brindar <strong>ayuda a la sociedad</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['ayuda', 'sociedad', 'necesidades', 'satisfaccion', 'empresa', 'debe', 'buscar', 'la', 'de', 'las'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                }
+            ],
+            escenarios: [
+                {
+                    type: 'text',
+                    badge: 'Trámites Migratorios',
+                    title: 'Pérdida del Pasaporte',
+                    instruction: 'Describe qué debe hacer un viajero si extravía su pasaporte en el extranjero.',
+                    tutor: 'El pasaporte es el principal documento de identidad fuera del país.',
+                    explanation: 'El viajero debe acudir a la <strong>embajada</strong> u <strong>oficina consular</strong> para solicitar una nueva <strong>identificación</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['embajada', 'oficina', 'consular', 'identificacion', 'viajero', 'debe', 'acudir', 'a', 'la', 'para'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Propósitos de Viaje',
+                    title: 'Selección de Visas',
+                    instruction: 'Marca la visa correcta según el escenario planteado.',
+                    items: [
+                        { text: 'Un estudiante que asistirá a una universidad extranjera (Visa de estudiante).', color: 'green' },
+                        { text: 'Un empresario que va a cerrar un contrato (Visa de negocios).', color: 'green' },
+                        { text: 'Un pasajero que solo cambia de avión en un aeropuerto (Visa de tránsito).', color: 'green' },
+                        { text: 'Un turista que va a trabajar permanentemente (Visa de turista).', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'La visa de turista tiene un período determinado y prohíbe el trabajo remunerado.',
+                    explanation: 'Existen diferentes tipos de <strong>visa</strong> (estudiante, negocios, tránsito) según el <strong>propósito de viaje</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Control en Aeropuertos',
+                    title: 'El rol de Aduanas',
+                    instruction: 'Relata qué sucede con el equipaje de un pasajero que conecta un vuelo internacional con uno nacional.',
+                    tutor: 'Este proceso fiscaliza el tráfico de mercaderías.',
+                    explanation: 'El equipaje debe pasar por <strong>control de aduanas</strong> y ser <strong>facturado</strong> de nuevo, requiriendo <strong>tiempo adicional</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['control', 'aduanas', 'facturado', 'tiempo', 'adicional', 'equipaje', 'debe', 'pasar', 'por', 'y'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Clasificación del Turismo',
+                    title: 'Motivaciones del destino',
+                    instruction: 'Selecciona el tipo de turismo que corresponde según la motivación descrita.',
+                    items: [
+                        { text: 'Adquirir conocimiento (Cultural)', correct: true },
+                        { text: 'Tratamientos específicos (Salud)', correct: true },
+                        { text: 'Actividad laboral (Negocios)', correct: true },
+                        { text: 'Descanso en pueblos (Rural)', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El destino se define por la infraestructura que satisface la necesidad del visitante.',
+                    explanation: 'Los destinos ofrecen tipos de turismo como <strong>cultural</strong>, de <strong>salud</strong>, de <strong>negocios</strong> o <strong>rural</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Organización de Reuniones',
+                    title: 'El Congreso',
+                    instruction: 'Define las características de un Congreso en términos de participantes y organización.',
+                    tutor: 'No lo confundas con una convención, que es más pequeña y cerrada.',
+                    explanation: 'El <strong>congreso</strong> tiene <strong>convocatoria abierta</strong>, fines de <strong>intercambio académico</strong> y miles de <strong>participantes</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['500', '10,000', 'participantes', 'intercambio', 'academico', 'convocatoria', 'abierta', 'congreso', 'tiene', 'fines'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Tipos de Exposiciones',
+                    title: 'Industriales vs Comerciales',
+                    instruction: 'Clasifica estas exhibiciones públicas.',
+                    items: [
+                        { text: 'Muestra privada para mostrar adelantos tecnológicos del sector (Industrial).', color: 'green' },
+                        { text: 'Exhibición pública para vender servicios al público objetivo (Comercial).', color: 'green' },
+                        { text: 'Reunión gremial para tratar asuntos comerciales de una marca (Convención).', color: 'green' },
+                        { text: 'Exhibición pública de productos de un sector para todo público (Feria).', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Las exposiciones pueden ser industriales o comerciales según su objetivo y perfil de visitante.',
+                    explanation: 'Las <strong>industriales</strong> son privadas para el sector, mientras las <strong>comerciales</strong> buscan el <strong>público objetivo</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Servicios de Agencia',
+                    title: 'Agencias Minoristas',
+                    instruction: 'Describe la función principal de una agencia minorista frente al consumidor final.',
+                    tutor: 'Son el enlace final entre el producto y el usuario.',
+                    explanation: 'La agencia minorista realiza la <strong>venta directa</strong> y se encarga de <strong>informar</strong> y <strong>asesorar</strong> al viajero.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['venta', 'directa', 'informar', 'asesorar', 'agencia', 'minorista', 'realiza', 'la', 'y', 'se'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'El Paquete Turístico',
+                    title: 'Contenido de un presupuesto',
+                    instruction: 'Según los modelos, ¿qué debe incluir típicamente un presupuesto de viaje?',
+                    items: [
+                        { text: 'Pasaje aéreo', correct: true },
+                        { text: 'Alojamiento', correct: true },
+                        { text: 'Traslados in/out', correct: true },
+                        { text: 'Impuesto inmobiliario', correct: false },
+                        { text: 'eguro de vida obligatorio', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Revisa los modelos de presupuesto impreso y vía mail.',
+                    explanation: 'Un presupuesto estándar incluye <strong>pasaje aéreo</strong>, <strong>alojamiento</strong> y <strong>traslados</strong> entre sus servicios.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Operación de Viajes',
+                    title: 'Operadores Mayoristas',
+                    instruction: '¿Por qué los operadores mayoristas pueden negociar precios reducidos?',
+                    tutor: 'Su función es comprar espacios en bloque para luego distribuirlos.',
+                    explanation: 'Al contratar servicios en <strong>grandes cantidades</strong>, los mayoristas obtienen mejores precios de los <strong>proveedores</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['grandes', 'cantidades', 'proveedores', 'mediadora', 'al', 'contratar', 'servicios', 'en', 'los', 'mayoristas'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Requisitos para Menores',
+                    title: 'Documentación legal',
+                    instruction: 'Marca los documentos necesarios para un menor que viaja con ambos padres.',
+                    items: [
+                        { text: 'Cédula de identidad vigente.', color: 'green' },
+                        { text: 'Certificado de nacimiento o libreta de familia.', color: 'green' },
+                        { text: 'Permiso de menor legalizado por el Palacio de Justicia.', color: 'red' },
+                        { text: 'Pasaporte legalizado si el destino lo requiere.', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El permiso legalizado solo se requiere si el menor viaja solo o con un solo padre.',
+                    explanation: 'Un menor con ambos padres requiere <strong>cédula</strong>, <strong>pasaporte</strong> y <strong>certificado de nacimiento</strong>.'
+                }
+            ],
+            practica: [
+                {
+                    type: 'checklist',
+                    badge: 'Comunicación Escrita',
+                    title: 'Partes de la Carta Empresarial',
+                    instruction: 'Marca los elementos obligatorios que componen una carta de negocios.',
+                    items: [
+                        { text: 'Membrete', correct: true },
+                        { text: 'Cuerpo', correct: true },
+                        { text: 'Firma y aclaración', correct: true },
+                        { text: 'Post-it', correct: false },
+                        { text: 'Hashtags de la empresa', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Son 12 partes en total',
+                    explanation: 'La carta empresarial debe contar con <strong>membrete</strong>, <strong>cuerpo</strong> y <strong>firma</strong> entre sus componentes.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Gestión Interna',
+                    title: 'El Memorándum',
+                    instruction: 'Define las tres características principales que distinguen a un memorándum de una carta.',
+                    tutor: 'Se utiliza para el intercambio de información entre áreas de la misma empresa.',
+                    explanation: 'Los memorandos son <strong>breves y directos</strong>, <strong>funcionales</strong> y de <strong>acción inmediata</strong> para la comunicación interna.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['breves', 'directos', 'funcionales', 'accion', 'inmediata', 'memorandos', 'son', 'y', 'para', 'comunicacion'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'Estructura del Memo',
+                    title: 'Factores de comunicación',
+                    instruction: 'Completar la frase<br><br>El memorándum identifica al ---, al --- y al mensaje de forma inmediata.',
+                    blanks: ['emisor', 'receptor'],
+                    tutor: 'Es una ventaja operativa de este documento simple.',
+                    explanation: 'El documento identifica rápidamente al <strong>emisor</strong> y al <strong>receptor</strong> de la comunicación.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Usos del Memorándum',
+                    title: 'Aplicaciones laborales',
+                    instruction: 'Indica para qué se utiliza habitualmente un memorándum en la oficina.',
+                    items: [
+                        { text: 'Para solicitar un informe a otra dependencia.', color: 'green' },
+                        { text: 'Para invitar a un cliente externo a una cena.', color: 'red' },
+                        { text: 'Para dar a conocer una resolución e instruir su ejecución.', color: 'green' },
+                        { text: 'Para adjuntar un informe de trabajo.', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El memo es para comunicaciones internas; las externas requieren una carta formal.',
+                    explanation: 'El memo se usa para <strong>solicitar informes</strong>, <strong>adjuntar documentos</strong> o instruir <strong>resoluciones</strong> internas.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Documentación Laboral',
+                    title: 'Certificado de Trabajo',
+                    instruction: '¿Qué datos mínimos debe certificar una empresa en este documento para un empleado?',
+                    tutor: 'Mira el modelo de certificado emitido en la ciudad de Asunción.',
+                    explanation: 'El certificado debe incluir la <strong>fecha de ingreso</strong>, el <strong>cargo</strong> y el <strong>salario básico</strong> mensual.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['fecha', 'ingreso', 'cargo', 'salario', 'basico', 'certificado', 'debe', 'incluir', 'la', 'de'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Elaboración de Cotizaciones',
+                    title: 'Datos del Itinerario',
+                    instruction: 'Al redactar un presupuesto impreso, ¿qué detalles de los vuelos deben especificarse?',
+                    items: [
+                        { text: 'CIA/Vuelo', correct: true },
+                        { text: 'Tramos y Fechas', correct: true },
+                        { text: 'Horarios de salida y llegada', correct: true },
+                        { text: 'Menú del avión', correct: false },
+                        { text: 'Nombre del piloto', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Consulta el modelo de presupuesto de viaje de la página 85.',
+                    explanation: 'El itinerario detalla la <strong>CIA/vuelo</strong>, los <strong>tramos</strong>, <strong>fechas</strong> y horarios de <strong>salida y llegada</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Atención al Cliente',
+                    title: 'Presupuesto vía mail',
+                    instruction: 'Explica por qué es necesario incluir una nota sobre la variación de tarifas en los correos electrónicos.',
+                    tutor: 'Los precios en turismo son muy dinámicos.',
+                    explanation: 'Se deben advertir <strong>variaciones sin previo aviso</strong> y que todo depende de la <strong>disponibilidad</strong> y <strong>restricciones</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['variaciones', 'previo', 'aviso', 'disponibilidad', 'restricciones', 'se', 'deben', 'advertir', 'sin', 'que'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Funciones de la Empresa',
+                    title: 'Departamento de Compras',
+                    instruction: 'Marca las responsabilidades correctas de esta área.',
+                    items: [
+                        { text: 'Adquisición de materias primas y suministros.', color: 'green' },
+                        { text: 'Contratación de guías de turistas externos.', color: 'red' },
+                        { text: 'Búsqueda de servicios alternos para maximizar costo-beneficio.', color: 'green' },
+                        { text: 'Selección y reclutamiento del personal de limpieza.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Compras se encarga de los medios materiales y suministros, no del personal.',
+                    explanation: 'El área de <strong>compras</strong> adquiere <strong>materias primas</strong> y busca servicios para maximizar el <strong>costo-beneficio</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Administración Financiera',
+                    title: 'Función de Contabilidad',
+                    instruction: 'Describe cuál es la responsabilidad del área contable en relación a la situación de la empresa.',
+                    tutor: 'Se encarga de las normas y procedimientos para el análisis de cuentas.',
+                    explanation: 'Contabilidad realiza el <strong>registro de operaciones</strong> para emitir un <strong>informe</strong> de la <strong>situación financiera</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['registro', 'operaciones', 'situacion', 'financiera', 'informe', 'contabilidad', 'realiza', 'el', 'para', 'emitir'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Estructura Organizacional',
+                    title: 'Recursos Materiales',
+                    instruction: 'Clasifica cuáles de estos elementos son considerados inversiones de carácter fijo.',
+                    items: [
+                        { text: 'Edificios y terrenos', correct: true },
+                        { text: 'Maquinaria y equipos', correct: true },
+                        { text: 'Instalaciones deportivas', correct: true },
+                        { text: 'Alimentos en proceso', correct: false },
+                        { text: 'Software de ventas', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Los fijos son tangibles y duraderos; el software es inmaterial.',
+                    explanation: 'Las inversiones fijas incluyen <strong>edificios</strong>, <strong>maquinaria</strong> e <strong>instalaciones</strong> tangibles de la empresa.'
+                }
+            ]
+        };
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque de repaso.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                trafficAns = {};
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                let usedAnswers = [];
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value.trim());
+                    if (v.length > 0) {
+                        if (data.anyOrder) {
+                            const matchedIdx = data.blanks.findIndex((ans, idx) => {
+                                if (usedAnswers.includes(idx)) return false;
+                                const normAns = normalizar(ans.trim());
+                                return (normAns === v || (v.length > 1 && normAns.startsWith(v.slice(0, Math.max(2, Math.min(v.length, normAns.length))))));
+                            });
+                            if (matchedIdx !== -1) {
+                                hits++;
+                                usedAnswers.push(matchedIdx);
+                            }
+                        } else {
+                            const ans = normalizar(inp.dataset.ans.trim());
+                            if (ans === v || (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length)))))) {
+                                hits++;
+                            }
+                        }
+                    }
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisa tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>Sigamos adelante para aprender juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
